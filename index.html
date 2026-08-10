@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial & Applied Math Formula Solver</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- KaTeX for crisp LaTeX math rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+    <!-- Chart.js for interactive visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .katex-display { margin: 0.5em 0; overflow-x: auto; overflow-y: hidden; }
+        /* Custom scrollbar for tables */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-indigo-700 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center space-x-3">
+                <div class="bg-indigo-600 p-2.5 rounded-xl shadow-inner border border-indigo-400/30">
+                    <i class="fa-solid fa-calculator text-2xl text-amber-300"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Applied Math Solver & Lab</h1>
+                    <p class="text-xs text-indigo-200">Interactive Formula Engine for Applied Math & Finance</p>
+                </div>
+            </div>
+            
+            <!-- Quick Formula Selector Header Dropdown -->
+            <div class="w-full md:w-auto flex items-center bg-indigo-800/80 p-1.5 rounded-xl border border-indigo-500/40 shadow-sm">
+                <label for="formulaSelect" class="text-xs font-semibold px-2 text-indigo-200 whitespace-nowrap">
+                    <i class="fa-solid fa-square-root-variable mr-1 text-amber-400"></i> Select Formula:
+                </label>
+                <select id="formulaSelect" class="bg-white text-slate-800 text-sm font-semibold rounded-lg px-3 py-2 w-full md:w-64 focus:outline-none focus:ring-2 focus:ring-amber-400 cursor-pointer shadow">
+                    <option value="simpleInterest">1. Simple Interest</option>
+                    <option value="compoundInterest">2. Compound Interest</option>
+                    <option value="continuousGrowth">3. Continuous Growth/Decay</option>
+                    <option value="annuity">4. Annuity</option>
+                    <option value="amortization">5. Loan Amortization</option>
+                </select>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Left Column: Formula Info & Input Controls (5 Cols) -->
+        <div class="lg:col-span-5 space-y-6">
+            
+            <!-- Formula Overview Card -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 hover:shadow-md transition">
+                <div class="flex justify-between items-start mb-3">
+                    <span id="formulaBadge" class="bg-indigo-100 text-indigo-800 text-xs font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">Formula #1</span>
+                    <button id="copyFormulaBtn" class="text-slate-400 hover:text-indigo-600 text-sm transition" title="Copy formula text">
+                        <i class="fa-regular fa-copy"></i>
+                    </button>
+                </div>
+                
+                <h2 id="formulaTitle" class="text-2xl font-bold text-slate-900 mb-2">Simple Interest</h2>
+                <p id="formulaDescription" class="text-sm text-slate-600 mb-4 leading-relaxed">Calculates interest earned or paid strictly on the original principal amount over time.</p>
+                
+                <!-- LaTeX Render Container -->
+                <div class="bg-slate-900 text-slate-100 p-4 rounded-xl shadow-inner mb-4 flex flex-col items-center justify-center text-center">
+                    <div id="katexFormulaDisplay" class="text-xl sm:text-2xl my-1 text-amber-300"></div>
+                </div>
+
+                <!-- Variable Keys -->
+                <div class="bg-indigo-50/60 rounded-xl p-3.5 border border-indigo-100">
+                    <h4 class="text-xs font-bold text-indigo-900 uppercase tracking-wide mb-2 flex items-center">
+                        <i class="fa-solid fa-list-ul mr-1.5 text-indigo-500"></i> Variable Legend
+                    </h4>
+                    <div id="variableLegend" class="grid grid-cols-1 gap-1.5 text-xs text-slate-700">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Input Card -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-bold text-slate-900 flex items-center">
+                        <i class="fa-solid fa-sliders text-indigo-600 mr-2"></i> Input Parameters
+                    </h3>
+                    <button id="loadSampleBtn" class="text-xs bg-amber-100 text-amber-800 hover:bg-amber-200 px-3 py-1.5 rounded-lg font-semibold transition flex items-center">
+                        <i class="fa-solid fa-lightbulb mr-1 text-amber-600"></i> Load Scenario
+                    </button>
+                </div>
+
+                <!-- Target Variable Selection Dropdown -->
+                <div class="mb-4 bg-indigo-50/80 p-3 rounded-xl border border-indigo-100">
+                    <label for="targetVarSelect" class="block text-xs font-bold text-indigo-900 uppercase tracking-wide mb-1 flex items-center">
+                        <i class="fa-solid fa-bullseye mr-1.5 text-indigo-600"></i> Variable to Solve For:
+                    </label>
+                    <select id="targetVarSelect" class="w-full bg-white text-slate-800 text-sm font-bold rounded-lg border border-indigo-200 px-3 py-2 focus:ring-2 focus:ring-amber-400 focus:outline-none cursor-pointer shadow-sm">
+                        <!-- Populated by JS -->
+                    </select>
+                </div>
+
+                <form id="calcForm" onsubmit="return false;" class="space-y-4">
+                    <!-- Dynamic Input Fields Rendered Here -->
+                    <div id="dynamicInputs" class="space-y-4">
+                        <!-- JS injects controls -->
+                    </div>
+
+                    <div class="pt-2 flex gap-3">
+                        <button type="button" id="calculateBtn" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-4 rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-calculator"></i> Calculate Unknown
+                        </button>
+                        <button type="button" id="resetBtn" class="bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold py-3 px-4 rounded-xl transition">
+                            <i class="fa-solid fa-rotate-left"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Sample Application Scenario Box -->
+            <div id="scenarioBox" class="bg-amber-50/70 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900">
+                <div class="font-bold flex items-center text-amber-900 mb-1">
+                    <i class="fa-solid fa-book-open mr-1.5 text-amber-600"></i> Applied Real-World Problem:
+                </div>
+                <p id="scenarioText" class="italic text-slate-700 leading-relaxed">
+                    Loading scenario...
+                </p>
+            </div>
+
+        </div>
+
+        <!-- Right Column: Results & Visualizations (7 Cols) -->
+        <div class="lg:col-span-7 space-y-6">
+            
+            <!-- Result Cards Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="bg-indigo-600 text-white rounded-2xl p-5 shadow-sm relative overflow-hidden">
+                    <div class="absolute -right-4 -bottom-4 text-indigo-500/30 text-8xl font-black pointer-events-none">
+                        <i class="fa-solid fa-coins"></i>
+                    </div>
+                    <span id="mainResultLabel" class="text-xs uppercase font-bold tracking-wider text-indigo-200 block mb-1">Calculated Result</span>
+                    <div id="mainResultValue" class="text-3xl font-extrabold text-white tracking-tight">$0.00</div>
+                    <span id="mainResultSub" class="text-xs text-indigo-200 mt-2 block">Target Variable Solution</span>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 relative overflow-hidden">
+                    <span id="secondaryResultLabel" class="text-xs uppercase font-bold tracking-wider text-slate-400 block mb-1">Additional Metric</span>
+                    <div id="secondaryResultValue" class="text-3xl font-extrabold text-slate-800 tracking-tight">$0.00</div>
+                    <span id="secondaryResultSub" class="text-xs text-slate-500 mt-2 block">Secondary summary metric</span>
+                </div>
+            </div>
+
+            <!-- Interactive Growth / Breakdown Chart -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold text-slate-900 flex items-center">
+                        <i class="fa-solid fa-chart-line text-indigo-600 mr-2"></i> Visual Analytics & Timeline
+                    </h3>
+                    <span id="chartTypeBadge" class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full">Growth Curve</span>
+                </div>
+                <div class="relative h-64 w-full">
+                    <canvas id="mathChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Schedule / Amortization Table Card -->
+            <div id="tableCard" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 hidden">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 id="tableTitle" class="text-lg font-bold text-slate-900 flex items-center">
+                        <i class="fa-solid fa-table-cells text-indigo-600 mr-2"></i> Payment / Accumulation Schedule
+                    </h3>
+                    <button id="downloadCsvBtn" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-3 py-1.5 rounded-lg transition flex items-center">
+                        <i class="fa-solid fa-file-csv mr-1"></i> Export Data
+                    </button>
+                </div>
+                <div class="overflow-x-auto max-h-64 border border-slate-100 rounded-xl">
+                    <table class="w-full text-xs text-left text-slate-600">
+                        <thead class="text-xs text-slate-700 uppercase bg-slate-50 sticky top-0 border-b border-slate-200">
+                            <tr id="tableHeaderRow">
+                                <!-- Dynamic Headers -->
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody" class="divide-y divide-slate-100">
+                            <!-- Dynamic Schedule Rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-6 mt-12 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4">
+            <p class="font-medium text-slate-600">Applied Mathematics & Financial Formula Interactive Learning Module</p>
+            <p class="mt-1">Designed for students, educators, and financial literacy learners.</p>
+        </div>
+    </footer>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-xs px-4 py-3 rounded-xl shadow-2xl opacity-0 pointer-events-none transition-all duration-300 transform translate-y-2 flex items-center space-x-2 z-50">
+        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toastMsg">Formula copied to clipboard!</span>
+    </div>
+
+    <script>
+        const FORMULAS = {
+            simpleInterest: {
+                title: "Simple Interest",
+                badge: "Formula #1",
+                description: "Interest calculated exclusively on the original principal sum.",
+                latex: "I = P \\cdot r \\cdot t",
+                targets: [
+                    { id: "I", label: "Interest Earned (I)" },
+                    { id: "P", label: "Principal Amount (P)" },
+                    { id: "r", label: "Annual Rate (r)" },
+                    { id: "t", label: "Time Period (t)" }
+                ],
+                legend: [
+                    { var: "I", desc: "Simple Interest Earned ($)" },
+                    { var: "P", desc: "Principal / Initial Amount ($)" },
+                    { var: "r", desc: "Annual Interest Rate (decimal, e.g. 0.06)" },
+                    { var: "t", desc: "Time Period (years)" },
+                    { var: "A", desc: "Total Balance (A = P + I)" }
+                ],
+                inputs: [
+                    { id: "I", label: "Interest Earned (I)", type: "number", default: 900, prefix: "$", min: 0, step: 50 },
+                    { id: "P", label: "Principal Amount (P)", type: "number", default: 5000, prefix: "$", min: 0, step: 100 },
+                    { id: "r", label: "Annual Rate (r)", type: "number", default: 0.06, min: 0, max: 1, step: 0.005 },
+                    { id: "t", label: "Time Period (t)", type: "number", default: 3, suffix: "Years", min: 0.1, step: 0.5 }
+                ],
+                scenario: "Alex loans $5,000 to a friend at an annual simple interest rate of 0.06 (6%) for 3 years. Enter any 3 values to solve for the missing 4th variable!",
+                calculate: (target, data) => {
+                    let I = parseFloat(data.I);
+                    let P = parseFloat(data.P);
+                    let r = parseFloat(data.r);
+                    let t = parseFloat(data.t);
+
+                    if (target === "I") {
+                        I = P * r * t;
+                    } else if (target === "P") {
+                        P = (r * t !== 0) ? I / (r * t) : 0;
+                    } else if (target === "r") {
+                        r = (P * t !== 0) ? I / (P * t) : 0;
+                    } else if (target === "t") {
+                        t = (P * r !== 0) ? I / (P * r) : 0;
+                    }
+
+                    const A = P + I;
+
+                    let mainValStr = "";
+                    let mainLabel = "";
+                    if (target === "I") { mainLabel = "Interest Earned (I)"; mainValStr = `$${I.toFixed(2)}`; }
+                    else if (target === "P") { mainLabel = "Principal Amount (P)"; mainValStr = `$${P.toFixed(2)}`; }
+                    else if (target === "r") { mainLabel = "Annual Rate (r)"; mainValStr = `${r.toFixed(4)}`; }
+                    else if (target === "t") { mainLabel = "Time Period (t)"; mainValStr = `${t.toFixed(2)} Yrs`; }
+
+                    return {
+                        target,
+                        targetVal: target === "I" ? I : target === "P" ? P : target === "r" ? r : t,
+                        mainLabel: mainLabel,
+                        mainValDisplay: mainValStr,
+                        secLabel: "Total Future Balance (A)",
+                        secValDisplay: `$${A.toFixed(2)}`,
+                        chartData: (() => {
+                            const labels = [];
+                            const pValues = [];
+                            const iValues = [];
+                            const maxT = Math.max(1, t);
+                            const step = Math.max(0.5, maxT / 10);
+                            for (let y = 0; y <= maxT; y += step) {
+                                labels.push(`Year ${y.toFixed(1)}`);
+                                pValues.push(P);
+                                iValues.push(P * r * y);
+                            }
+                            return {
+                                labels,
+                                datasets: [
+                                    { label: 'Principal', data: pValues, backgroundColor: '#cbd5e1', stack: 'Stack 0' },
+                                    { label: 'Interest', data: iValues, backgroundColor: '#4f46e5', stack: 'Stack 0' }
+                                ]
+                            };
+                        })()
+                    };
+                }
+            },
+            compoundInterest: {
+                title: "Compound Interest",
+                badge: "Formula #2",
+                description: "Interest calculated on principal and accumulated interest.",
+                latex: "A = P \\left(1 + \\frac{r}{n}\\right)^{nt}",
+                targets: [
+                    { id: "A", label: "Amount in Account (A)" },
+                    { id: "P", label: "Principal Amount (P)" },
+                    { id: "r", label: "Annual Rate (r)" },
+                    { id: "t", label: "Time Period (t)" },
+                    { id: "n", label: "Compounding Frequency (n)" }
+                ],
+                legend: [
+                    { var: "A", desc: "Amount in Account ($)" },
+                    { var: "P", desc: "Initial Principal ($)" },
+                    { var: "r", desc: "Annual Interest Rate (decimal, e.g. 0.075)" },
+                    { var: "n", desc: "Compounding frequency / yr" },
+                    { var: "t", desc: "Total Time (years)" }
+                ],
+                inputs: [
+                    { id: "A", label: "Final Amount (A)", type: "number", default: 14356.29, prefix: "$", min: 0, step: 500 },
+                    { id: "P", label: "Principal Amount (P)", type: "number", default: 10000, prefix: "$", min: 0, step: 500 },
+                    { id: "r", label: "Annual Rate (r)", type: "number", default: 0.075, min: 0, max: 1, step: 0.005 },
+                    { id: "t", label: "Time Period (t)", type: "number", default: 5, suffix: "Years", min: 0.1, step: 1 },
+                    { 
+                        id: "n", label: "Compounding Frequency (n)", type: "select", default: 12, suffix: "/yr",
+                        options: [
+                            { label: "Annually (n = 1)", value: 1 },
+                            { label: "Semi-Annually (n = 2)", value: 2 },
+                            { label: "Quarterly (n = 4)", value: 4 },
+                            { label: "Monthly (n = 12)", value: 12 },
+                            { label: "Daily (n = 365)", value: 365 }
+                        ] 
+                    }
+                ],
+                scenario: "An investor deposits $10,000 at 0.075 (7.5%) compounded monthly for 5 years. Select any variable to solve for!",
+                calculate: (target, data) => {
+                    let A = parseFloat(data.A);
+                    let P = parseFloat(data.P);
+                    let r = parseFloat(data.r);
+                    let t = parseFloat(data.t);
+                    let n = parseFloat(data.n);
+
+                    if (target === "A") {
+                        A = P * Math.pow(1 + (r / n), n * t);
+                    } else if (target === "P") {
+                        P = A / Math.pow(1 + (r / n), n * t);
+                    } else if (target === "r") {
+                        if (P > 0 && n * t > 0) {
+                            r = n * (Math.pow(A / P, 1 / (n * t)) - 1);
+                        }
+                    } else if (target === "t") {
+                        if (P > 0 && A > 0 && r > 0) {
+                            t = Math.log(A / P) / (n * Math.log(1 + (r / n)));
+                        }
+                    } else if (target === "n") {
+                        let lowN = 0.001, highN = 365;
+                        while (highN < 1e5) {
+                            let fHigh = P * Math.pow(1 + r / highN, highN * t) - A;
+                            if (fHigh >= 0) break;
+                            highN *= 10;
+                        }
+                        for (let iter = 0; iter < 100; iter++) {
+                            let midN = (lowN + highN) / 2;
+                            let fMid = P * Math.pow(1 + r / midN, midN * t) - A;
+                            if (Math.abs(fMid) < 1e-7 || (highN - lowN) < 1e-7) { n = midN; break; }
+                            if (fMid < 0) lowN = midN; else highN = midN;
+                            n = midN;
+                        }
+                    }
+
+                    const I = A - P;
+
+                    let mainLabel = "";
+                    let mainValStr = "";
+                    if (target === "A") { mainLabel = "Amount in Account (A)"; mainValStr = `$${A.toFixed(2)}`; }
+                    else if (target === "P") { mainLabel = "Principal Amount (P)"; mainValStr = `$${P.toFixed(2)}`; }
+                    else if (target === "r") { mainLabel = "Annual Rate (r)"; mainValStr = `${r.toFixed(4)}`; }
+                    else if (target === "t") { mainLabel = "Time Period (t)"; mainValStr = `${t.toFixed(2)} Yrs`; }
+                    else if (target === "n") { mainLabel = "Compounding Frequency (n)"; mainValStr = `${n.toFixed(2)} / yr`; }
+
+                    return {
+                        target,
+                        targetVal: target === "A" ? A : target === "P" ? P : target === "r" ? r : target === "t" ? t : n,
+                        mainLabel,
+                        mainValDisplay: mainValStr,
+                        secLabel: "Total Interest Earned",
+                        secValDisplay: `$${I.toFixed(2)}`,
+                        chartData: (() => {
+                            const labels = [];
+                            const principalArr = [];
+                            const interestArr = [];
+                            const maxT = Math.max(1, t);
+                            const step = Math.max(0.5, maxT / 10);
+                            for (let y = 0; y <= maxT; y += step) {
+                                labels.push(`Yr ${y.toFixed(1)}`);
+                                principalArr.push(P);
+                                const valAtY = P * Math.pow(1 + (r / n), n * y);
+                                interestArr.push(Math.max(0, valAtY - P));
+                            }
+                            return {
+                                labels,
+                                datasets: [
+                                    { label: 'Principal', data: principalArr, backgroundColor: '#cbd5e1', stack: 'Stack 0' },
+                                    { label: 'Compound Interest', data: interestArr, backgroundColor: '#10b981', stack: 'Stack 0' }
+                                ]
+                            };
+                        })()
+                    };
+                }
+            },
+            continuousGrowth: {
+                title: "Continuous Growth",
+                badge: "Formula #3",
+                description: "Models natural growth or decay using Euler's constant e.",
+                latex: "A = P e^{rt}",
+                targets: [
+                    { id: "A", label: "Final Amount (A)" },
+                    { id: "P", label: "Initial Amount (P)" },
+                    { id: "r", label: "Continuous Rate (r)" },
+                    { id: "t", label: "Time Duration (t)" }
+                ],
+                legend: [
+                    { var: "A", desc: "Final Amount" },
+                    { var: "P", desc: "Initial Amount" },
+                    { var: "r", desc: "Continuous Rate (decimal, e.g. 0.05)" },
+                    { var: "t", desc: "Time Duration (years)" }
+                ],
+                inputs: [
+                    { id: "A", label: "Final Amount (A)", type: "number", default: 1648.72, prefix: "", min: 0, step: 50 },
+                    { id: "P", label: "Initial Amount (P)", type: "number", default: 1000, prefix: "", min: 0, step: 50 },
+                    { id: "r", label: "Continuous Rate (r)", type: "number", default: 0.05, min: -1, max: 1, step: 0.005 },
+                    { id: "t", label: "Time Duration (t)", type: "number", default: 10, suffix: "Years", min: 0, step: 1 }
+                ],
+                scenario: "A bacterial culture starts with 1,000 cells and grows continuously at a rate of 0.05 per hour. Enter 3 known values to solve for the 4th!",
+                calculate: (target, data) => {
+                    let A = parseFloat(data.A);
+                    let P = parseFloat(data.P);
+                    let r = parseFloat(data.r);
+                    let t = parseFloat(data.t);
+
+                    if (target === "A") {
+                        A = P * Math.exp(r * t);
+                    } else if (target === "P") {
+                        P = A * Math.exp(-r * t);
+                    } else if (target === "r") {
+                        if (P > 0 && A > 0 && t > 0) {
+                            r = Math.log(A / P) / t;
+                        }
+                    } else if (target === "t") {
+                        if (P > 0 && A > 0 && r !== 0) {
+                            t = Math.log(A / P) / r;
+                        }
+                    }
+
+                    const change = A - P;
+
+                    let mainLabel = "";
+                    let mainValStr = "";
+                    if (target === "A") { mainLabel = "Final Amount (A)"; mainValStr = `${A.toFixed(2)}`; }
+                    else if (target === "P") { mainLabel = "Initial Amount (P)"; mainValStr = `${P.toFixed(2)}`; }
+                    else if (target === "r") { mainLabel = "Continuous Rate (r)"; mainValStr = `${r.toFixed(4)}`; }
+                    else if (target === "t") { mainLabel = "Time Duration (t)"; mainValStr = `${t.toFixed(2)} Yrs`; }
+
+                    return {
+                        target,
+                        targetVal: target === "A" ? A : target === "P" ? P : target === "r" ? r : t,
+                        mainLabel,
+                        mainValDisplay: mainValStr,
+                        secLabel: "Total Net Change",
+                        secValDisplay: `${change.toFixed(2)}`,
+                        chartData: (() => {
+                            const labels = [];
+                            const values = [];
+                            const maxT = Math.max(1, t);
+                            const points = 10;
+                            const dt = maxT / points;
+                            for (let i = 0; i <= points; i++) {
+                                const currT = i * dt;
+                                labels.push(`t = ${currT.toFixed(1)}`);
+                                values.push(P * Math.exp(r * currT));
+                            }
+                            return {
+                                labels,
+                                datasets: [
+                                    { 
+                                        label: 'Quantity (A)', 
+                                        data: values, 
+                                        borderColor: '#8b5cf6', 
+                                        backgroundColor: 'rgba(139, 92, 246, 0.15)',
+                                        fill: true,
+                                        tension: 0.4
+                                    }
+                                ]
+                            };
+                        })()
+                    };
+                }
+            },
+            annuity: {
+                title: "Annuity",
+                badge: "Formula #4",
+                description: "Calculates accumulated balance, deposits, rate, or duration for regular payments.",
+                latex: "A = P \\cdot \\left[ \\frac{\\left(1 + \\frac{r}{n}\\right)^{nt} - 1}{\\frac{r}{n}} \\right]",
+                targets: [
+                    { id: "A", label: "Future Value (A)" },
+                    { id: "P", label: "Periodic Deposit (P)" },
+                    { id: "r", label: "Annual Rate (r)" },
+                    { id: "t", label: "Duration (t)" },
+                    { id: "n", label: "Deposit Frequency (n)" }
+                ],
+                legend: [
+                    { var: "A", desc: "Future Accumulated Amount ($)" },
+                    { var: "P", desc: "Periodic Deposit ($)" },
+                    { var: "r", desc: "Annual Interest Rate (decimal, e.g. 0.06)" },
+                    { var: "n", desc: "Deposits per year" },
+                    { var: "t", desc: "Total time (years)" }
+                ],
+                inputs: [
+                    { id: "A", label: "Future Value (A)", type: "number", default: 32775.87, prefix: "$", min: 0, step: 500 },
+                    { id: "P", label: "Periodic Deposit (P)", type: "number", default: 200, prefix: "$", min: 0, step: 50 },
+                    { id: "r", label: "Annual Rate (r)", type: "number", default: 0.06, min: 0, max: 1, step: 0.005 },
+                    { id: "t", label: "Duration (t)", type: "number", default: 10, suffix: "Years", min: 1, step: 1 },
+                    { 
+                        id: "n", label: "Deposit Frequency (n)", type: "select", default: 12, suffix: "/yr",
+                        options: [
+                            { label: "Monthly (n = 12)", value: 12 },
+                            { label: "Quarterly (n = 4)", value: 4 },
+                            { label: "Annually (n = 1)", value: 1 }
+                        ] 
+                    }
+                ],
+                scenario: "You deposit $200 monthly at an interest rate of 0.06 (6%) for 10 years. Solve for any missing variable!",
+                calculate: (target, data) => {
+                    let A = parseFloat(data.A);
+                    let P = parseFloat(data.P);
+                    let r = parseFloat(data.r);
+                    let t = parseFloat(data.t);
+                    let n = parseFloat(data.n);
+
+                    if (target === "A") {
+                        let i = r / n, k = n * t;
+                        A = P * ((Math.pow(1 + i, k) - 1) / i);
+                    } else if (target === "P") {
+                        let i = r / n, k = n * t;
+                        P = A * (i / (Math.pow(1 + i, k) - 1));
+                    } else if (target === "t") {
+                        let i = r / n;
+                        if (P > 0 && A > 0 && i > 0) {
+                            let k = Math.log(1 + (A * i) / P) / Math.log(1 + i);
+                            t = k / n;
+                        }
+                    } else if (target === "r") {
+                        let k = n * t;
+                        let guessI = 0.05 / n;
+                        for (let iter = 0; iter < 50; iter++) {
+                            let f = P * ((Math.pow(1 + guessI, k) - 1) / guessI) - A;
+                            let df = P * ((k * Math.pow(1 + guessI, k - 1) * guessI - (Math.pow(1 + guessI, k) - 1)) / (guessI * guessI));
+                            let nextI = guessI - f / df;
+                            if (Math.abs(nextI - guessI) < 1e-7) { guessI = nextI; break; }
+                            guessI = Math.max(1e-6, nextI);
+                        }
+                        r = guessI * n;
+                    } else if (target === "n") {
+                        let lowN = 0.001, highN = 365;
+                        while (highN < 1e5) {
+                            let fHigh = P * (Math.pow(1 + r / highN, highN * t) - 1) / (r / highN) - A;
+                            if (fHigh >= 0) break;
+                            highN *= 10;
+                        }
+                        for (let iter = 0; iter < 100; iter++) {
+                            let midN = (lowN + highN) / 2;
+                            let fMid = P * (Math.pow(1 + r / midN, midN * t) - 1) / (r / midN) - A;
+                            if (Math.abs(fMid) < 1e-7 || (highN - lowN) < 1e-7) { n = midN; break; }
+                            if (fMid < 0) lowN = midN; else highN = midN;
+                            n = midN;
+                        }
+                    }
+
+                    const totalDeposits = P * n * t;
+                    const totalInterest = A - totalDeposits;
+
+                    let mainLabel = "";
+                    let mainValStr = "";
+                    if (target === "A") { mainLabel = "Future Value (A)"; mainValStr = `$${A.toFixed(2)}`; }
+                    else if (target === "P") { mainLabel = "Periodic Deposit (P)"; mainValStr = `$${P.toFixed(2)}`; }
+                    else if (target === "r") { mainLabel = "Annual Rate (r)"; mainValStr = `${r.toFixed(4)}`; }
+                    else if (target === "t") { mainLabel = "Duration (t)"; mainValStr = `${t.toFixed(2)} Yrs`; }
+                    else if (target === "n") { mainLabel = "Deposit Frequency (n)"; mainValStr = `${n.toFixed(2)} / yr`; }
+
+                    return {
+                        target,
+                        targetVal: target === "A" ? A : target === "P" ? P : target === "r" ? r : target === "t" ? t : n,
+                        mainLabel,
+                        mainValDisplay: mainValStr,
+                        secLabel: "Total Interest Earned",
+                        secValDisplay: `$${Math.max(0, totalInterest).toFixed(2)}`,
+                        chartData: (() => {
+                            const labels = [];
+                            const depositsArr = [];
+                            const interestArr = [];
+                            const maxT = Math.max(1, t);
+                            const step = Math.max(1, Math.ceil(maxT / 10));
+                            const i = r / n;
+                            for (let y = 0; y <= maxT; y += step) {
+                                labels.push(`Year ${y}`);
+                                const subK = n * y;
+                                const dep = P * subK;
+                                const fvAtY = subK === 0 ? 0 : P * ((Math.pow(1 + i, subK) - 1) / i);
+                                depositsArr.push(dep);
+                                interestArr.push(Math.max(0, fvAtY - dep));
+                            }
+                            return {
+                                labels,
+                                datasets: [
+                                    { label: 'Out-of-Pocket Deposits', data: depositsArr, backgroundColor: '#3b82f6', stack: 'Stack 0' },
+                                    { label: 'Compounded Growth', data: interestArr, backgroundColor: '#f59e0b', stack: 'Stack 0' }
+                                ]
+                            };
+                        })()
+                    };
+                }
+            },
+            amortization: {
+                title: "Loan Amortization",
+                badge: "Formula #5",
+                description: "Calculates loan principal, payment amount, interest rate, term length, or payment frequency.",
+                latex: "A = P \\cdot \\left[ \\frac{1 - \\left(1 + \\frac{r}{n}\\right)^{-nt}}{\\frac{r}{n}} \\right]",
+                targets: [
+                    { id: "A", label: "Loan Principal (A)" },
+                    { id: "P", label: "Periodic Payment (P)" },
+                    { id: "r", label: "Annual Rate (r)" },
+                    { id: "t", label: "Loan Term (t)" },
+                    { id: "n", label: "Payment Frequency (n)" }
+                ],
+                legend: [
+                    { var: "A", desc: "Loan Principal / Amount ($)" },
+                    { var: "P", desc: "Periodic Payment ($)" },
+                    { var: "r", desc: "Annual Interest Rate (decimal, e.g. 0.065)" },
+                    { var: "n", desc: "Payments per year" },
+                    { var: "t", desc: "Loan term (years)" }
+                ],
+                inputs: [
+                    { id: "A", label: "Loan Principal (A)", type: "number", default: 238384.88, prefix: "$", min: 1000, step: 5000 },
+                    { id: "P", label: "Periodic Payment (P)", type: "number", default: 1500, prefix: "$", min: 10, step: 50 },
+                    { id: "r", label: "Annual Rate (r)", type: "number", default: 0.065, min: 0.001, max: 1, step: 0.005 },
+                    { id: "t", label: "Loan Term (t)", type: "number", default: 30, suffix: "Years", min: 1, max: 40, step: 1 },
+                    { 
+                        id: "n", label: "Payment Frequency (n)", type: "select", default: 12, suffix: "/yr",
+                        options: [
+                            { label: "Monthly (n = 12)", value: 12 },
+                            { label: "Bi-Weekly (n = 26)", value: 26 },
+                            { label: "Quarterly (n = 4)", value: 4 },
+                            { label: "Annually (n = 1)", value: 1 }
+                        ] 
+                    }
+                ],
+                scenario: "A home buyer pays $1,500 monthly at an interest rate of 0.065 (6.5%) for 30 years. Solve for any target variable!",
+                calculate: (target, data) => {
+                    let A = parseFloat(data.A);
+                    let P = parseFloat(data.P);
+                    let r = parseFloat(data.r);
+                    let t = parseFloat(data.t);
+                    let n = parseFloat(data.n);
+
+                    if (target === "A") {
+                        let i = r / n, k = n * t;
+                        const discountFactor = Math.pow(1 + i, -k);
+                        A = P * ((1 - discountFactor) / i);
+                    } else if (target === "P") {
+                        let i = r / n, k = n * t;
+                        const discountFactor = Math.pow(1 + i, -k);
+                        P = A * (i / (1 - discountFactor));
+                    } else if (target === "t") {
+                        let i = r / n;
+                        if (P > 0 && A > 0 && i > 0 && P > A * i) {
+                            let k = -Math.log(1 - (A * i) / P) / Math.log(1 + i);
+                            t = k / n;
+                        }
+                    } else if (target === "r") {
+                        let k = n * t;
+                        let guessI = 0.05 / n;
+                        for (let iter = 0; iter < 50; iter++) {
+                            let f = P * ((1 - Math.pow(1 + guessI, -k)) / guessI) - A;
+                            let df = P * ((k * Math.pow(1 + guessI, -k - 1) * guessI - (1 - Math.pow(1 + guessI, -k))) / (guessI * guessI));
+                            let nextI = guessI - f / df;
+                            if (Math.abs(nextI - guessI) < 1e-7) { guessI = nextI; break; }
+                            guessI = Math.max(1e-6, nextI);
+                        }
+                        r = guessI * n;
+                    } else if (target === "n") {
+                        let lowN = 0.001, highN = 365;
+                        while (highN < 1e5) {
+                            let fHigh = P * (1 - Math.pow(1 + r / highN, -highN * t)) / (r / highN) - A;
+                            if (fHigh >= 0) break;
+                            highN *= 10;
+                        }
+                        for (let iter = 0; iter < 100; iter++) {
+                            let midN = (lowN + highN) / 2;
+                            let fMid = P * (1 - Math.pow(1 + r / midN, -midN * t)) / (r / midN) - A;
+                            if (Math.abs(fMid) < 1e-7 || (highN - lowN) < 1e-7) { n = midN; break; }
+                            if (fMid < 0) lowN = midN; else highN = midN;
+                            n = midN;
+                        }
+                    }
+
+                    let i = r / n;
+                    let k = n * t;
+                    const totalPaid = P * k;
+                    const totalInterest = totalPaid - A;
+
+                    // Build Schedule
+                    let balance = A;
+                    const schedule = [];
+                    const maxPmds = Math.min(1200, Math.round(k));
+                    for (let p = 1; p <= maxPmds; p++) {
+                        const interestForPeriod = balance * i;
+                        const principalForPeriod = P - interestForPeriod;
+                        balance -= principalForPeriod;
+                        if (balance < 0) balance = 0;
+                        schedule.push({
+                            period: p,
+                            payment: P,
+                            principal: principalForPeriod,
+                            interest: interestForPeriod,
+                            balance: balance
+                        });
+                    }
+
+                    let mainLabel = "";
+                    let mainValStr = "";
+                    if (target === "A") { mainLabel = "Loan Principal (A)"; mainValStr = `$${A.toFixed(2)}`; }
+                    else if (target === "P") { mainLabel = "Periodic Payment (P)"; mainValStr = `$${P.toFixed(2)}`; }
+                    else if (target === "r") { mainLabel = "Annual Rate (r)"; mainValStr = `${r.toFixed(4)}`; }
+                    else if (target === "t") { mainLabel = "Loan Term (t)"; mainValStr = `${t.toFixed(2)} Yrs`; }
+                    else if (target === "n") { mainLabel = "Payment Frequency (n)"; mainValStr = `${n.toFixed(2)} / yr`; }
+
+                    return {
+                        target,
+                        targetVal: target === "A" ? A : target === "P" ? P : target === "r" ? r : target === "t" ? t : n,
+                        mainLabel,
+                        mainValDisplay: mainValStr,
+                        secLabel: "Total Interest Paid",
+                        secValDisplay: `$${Math.max(0, totalInterest).toFixed(2)}`,
+                        schedule: schedule,
+                        chartData: (() => {
+                            const labels = [];
+                            const principalBalance = [];
+                            const cumulativeInterest = [];
+                            let cumInt = 0;
+                            const step = Math.max(1, Math.ceil(schedule.length / 12));
+                            
+                            schedule.forEach((row, idx) => {
+                                cumInt += row.interest;
+                                if (idx === 0 || (idx + 1) % step === 0 || idx === schedule.length - 1) {
+                                    labels.push(`Pmd ${row.period}`);
+                                    principalBalance.push(row.balance);
+                                    cumulativeInterest.push(cumInt);
+                                }
+                            });
+
+                            return {
+                                labels,
+                                datasets: [
+                                    { label: 'Remaining Principal Balance', data: principalBalance, borderColor: '#ef4444', backgroundColor: 'rgba(239, 68, 68, 0.1)', fill: true },
+                                    { label: 'Cumulative Interest Paid', data: cumulativeInterest, borderColor: '#f59e0b', backgroundColor: 'rgba(245, 158, 11, 0.1)', fill: false }
+                                ]
+                            };
+                        })()
+                    };
+                }
+            }
+        };
+
+        let currentChart = null;
+        let activeFormulaKey = "simpleInterest";
+        let activeTargetVar = "I";
+
+        const formulaSelect = document.getElementById("formulaSelect");
+        const formulaTitle = document.getElementById("formulaTitle");
+        const formulaBadge = document.getElementById("formulaBadge");
+        const formulaDescription = document.getElementById("formulaDescription");
+        const katexFormulaDisplay = document.getElementById("katexFormulaDisplay");
+        const variableLegend = document.getElementById("variableLegend");
+        const targetVarSelect = document.getElementById("targetVarSelect");
+        const dynamicInputs = document.getElementById("dynamicInputs");
+        const scenarioText = document.getElementById("scenarioText");
+        const mainResultLabel = document.getElementById("mainResultLabel");
+        const mainResultValue = document.getElementById("mainResultValue");
+        const secondaryResultLabel = document.getElementById("secondaryResultLabel");
+        const secondaryResultValue = document.getElementById("secondaryResultValue");
+        const calculateBtn = document.getElementById("calculateBtn");
+        const resetBtn = document.getElementById("resetBtn");
+        const loadSampleBtn = document.getElementById("loadSampleBtn");
+        const copyFormulaBtn = document.getElementById("copyFormulaBtn");
+        const tableCard = document.getElementById("tableCard");
+        const tableHeaderRow = document.getElementById("tableHeaderRow");
+        const tableBody = document.getElementById("tableBody");
+        const downloadCsvBtn = document.getElementById("downloadCsvBtn");
+
+        window.addEventListener("DOMContentLoaded", () => {
+            renderFormulaUI(activeFormulaKey);
+
+            formulaSelect.addEventListener("change", (e) => {
+                activeFormulaKey = e.target.value;
+                renderFormulaUI(activeFormulaKey);
+            });
+
+            targetVarSelect.addEventListener("change", (e) => {
+                activeTargetVar = e.target.value;
+                renderInputFields();
+                calculateAndRenderResults();
+            });
+
+            calculateBtn.addEventListener("click", () => {
+                calculateAndRenderResults();
+            });
+
+            resetBtn.addEventListener("click", () => {
+                renderFormulaUI(activeFormulaKey);
+            });
+
+            loadSampleBtn.addEventListener("click", () => {
+                calculateAndRenderResults();
+                showToast("Sample problem loaded & calculated!");
+            });
+
+            copyFormulaBtn.addEventListener("click", () => {
+                const text = FORMULAS[activeFormulaKey].latex;
+                copyToClipboard(text);
+                showToast("LaTeX formula copied to clipboard!");
+            });
+
+            downloadCsvBtn.addEventListener("click", () => {
+                exportScheduleCSV();
+            });
+        });
+
+        function renderFormulaUI(key) {
+            const config = FORMULAS[key];
+            if (!config) return;
+
+            // Header & text updates
+            formulaBadge.textContent = config.badge;
+            formulaTitle.textContent = config.title;
+            formulaDescription.textContent = config.description;
+            scenarioText.textContent = `"${config.scenario}"`;
+
+            // KaTeX math rendering
+            katex.render(config.latex, katexFormulaDisplay, {
+                throwOnError: false,
+                displayMode: true
+            });
+
+            // Variable Legend
+            variableLegend.innerHTML = config.legend.map(item => `
+                <div class="flex items-start space-x-2">
+                    <span class="font-bold text-indigo-700 bg-indigo-100/80 px-1.5 py-0.5 rounded text-[11px] font-mono">${item.var}</span>
+                    <span class="text-slate-600">${item.desc}</span>
+                </div>
+            `).join('');
+
+            // Populate Target Variable Options
+            targetVarSelect.innerHTML = config.targets.map(t => `
+                <option value="${t.id}">${t.label}</option>
+            `).join('');
+
+            activeTargetVar = config.targets[0].id;
+
+            renderInputFields();
+            calculateAndRenderResults();
+        }
+
+        function renderInputFields() {
+            const config = FORMULAS[activeFormulaKey];
+            if (!config) return;
+
+            dynamicInputs.innerHTML = config.inputs.map(inp => {
+                const isTarget = (inp.id === activeTargetVar);
+                if (inp.type === "select" && !isTarget) {
+                    return `
+                        <div id="wrapper_${inp.id}">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1" for="inp_${inp.id}">${inp.label}</label>
+                            <select id="inp_${inp.id}" name="${inp.id}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800 font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none shadow-sm">
+                                ${inp.options.map(opt => `<option value="${opt.value}" ${opt.value == inp.default ? 'selected' : ''}>${opt.label}</option>`).join('')}
+                            </select>
+                        </div>
+                    `;
+                }
+                return `
+                    <div id="wrapper_${inp.id}">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1 flex justify-between" for="inp_${inp.id}">
+                            <span>${inp.label}</span>
+                            <span id="badge_${inp.id}" class="${isTarget ? '' : 'hidden'} text-[10px] font-bold bg-amber-200 text-amber-900 px-1.5 py-0.5 rounded">Target Variable</span>
+                        </label>
+                        <div class="relative rounded-xl shadow-sm">
+                            ${inp.prefix ? `<div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3"><span class="text-slate-400 text-sm">${inp.prefix}</span></div>` : ''}
+                            <input type="number" id="inp_${inp.id}" name="${inp.id}" value="${inp.default}" min="${inp.min !== undefined ? inp.min : 0}" max="${inp.max || ''}" step="${inp.step || 0.1}"
+                                ${isTarget ? 'disabled' : ''}
+                                class="w-full ${isTarget ? 'bg-amber-50 border-amber-300 text-amber-900 font-bold' : 'bg-slate-50 border-slate-300 text-slate-800 font-semibold'} rounded-xl ${inp.prefix ? 'pl-8' : 'pl-3'} ${inp.suffix ? 'pr-12' : 'pr-3'} py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none transition">
+                            ${inp.suffix ? `<div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3"><span class="text-slate-400 text-xs font-medium">${inp.suffix}</span></div>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateInputFieldsState() {
+            renderInputFields();
+        }
+
+        function calculateAndRenderResults() {
+            const config = FORMULAS[activeFormulaKey];
+            const formData = {};
+
+            config.inputs.forEach(inp => {
+                const el = document.getElementById(`inp_${inp.id}`);
+                if (el) formData[inp.id] = el.value;
+            });
+
+            const result = config.calculate(activeTargetVar, formData);
+
+            // Update disabled target field with calculated result
+            const targetEl = document.getElementById(`inp_${activeTargetVar}`);
+            if (targetEl && typeof result.targetVal === 'number') {
+                if (activeTargetVar === 'r') {
+                    targetEl.value = result.targetVal.toFixed(4);
+                } else {
+                    targetEl.value = result.targetVal.toFixed(2);
+                }
+            }
+
+            // Update main result cards
+            mainResultLabel.textContent = result.mainLabel;
+            mainResultValue.textContent = result.mainValDisplay;
+
+            secondaryResultLabel.textContent = result.secLabel;
+            secondaryResultValue.textContent = result.secValDisplay;
+
+            // Update Chart
+            renderChart(result.chartData);
+
+            // Render Schedule Table if present (e.g. Amortization)
+            if (result.schedule && result.schedule.length > 0) {
+                tableCard.classList.remove("hidden");
+                renderScheduleTable(result.schedule);
+            } else {
+                tableCard.classList.add("hidden");
+            }
+        }
+
+        function renderChart(chartData) {
+            const ctx = document.getElementById('mathChart').getContext('2d');
+            
+            if (currentChart) {
+                currentChart.destroy();
+            }
+
+            currentChart = new Chart(ctx, {
+                type: 'line',
+                data: chartData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top', labels: { boxWidth: 12, font: { family: 'Inter', size: 11 } } },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) label += ': ';
+                                    if (context.parsed.y !== null) {
+                                        label += new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(context.parsed.y);
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+                        y: { 
+                            ticks: { 
+                                font: { size: 10 },
+                                callback: function(value) {
+                                    if (value >= 1000) return '$' + (value / 1000).toFixed(0) + 'k';
+                                    return '$' + value;
+                                }
+                            } 
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderScheduleTable(schedule) {
+            tableHeaderRow.innerHTML = `
+                <th class="px-3 py-2">Pmd #</th>
+                <th class="px-3 py-2">Payment</th>
+                <th class="px-3 py-2">Principal</th>
+                <th class="px-3 py-2">Interest</th>
+                <th class="px-3 py-2">Remaining Balance</th>
+            `;
+
+            tableBody.innerHTML = schedule.map(row => `
+                <tr class="hover:bg-slate-50 font-mono">
+                    <td class="px-3 py-1.5 font-bold text-slate-700">${row.period}</td>
+                    <td class="px-3 py-1.5 text-slate-800">$${row.payment.toFixed(2)}</td>
+                    <td class="px-3 py-1.5 text-emerald-600">$${row.principal.toFixed(2)}</td>
+                    <td class="px-3 py-1.5 text-amber-600">$${row.interest.toFixed(2)}</td>
+                    <td class="px-3 py-1.5 font-semibold text-slate-900">$${row.balance.toFixed(2)}</td>
+                </tr>
+            `).join('');
+        }
+
+        function copyToClipboard(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMsg');
+            toastMsg.textContent = message;
+            toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-2');
+            }, 3000);
+        }
+
+        function exportScheduleCSV() {
+            const rows = [];
+            const headers = ["Period", "Payment", "Principal", "Interest", "Balance"];
+            rows.push(headers.join(","));
+
+            const tableRows = tableBody.querySelectorAll("tr");
+            tableRows.forEach(tr => {
+                const cols = Array.from(tr.querySelectorAll("td")).map(td => td.textContent.replace(/\$|,/g, ''));
+                rows.push(cols.join(","));
+            });
+
+            const csvContent = "data:text/csv;charset=utf-8," + rows.join("\n");
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `${activeFormulaKey}_schedule.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+</body>
+</html>
